@@ -109,6 +109,15 @@ button.del{border-color:var(--red);color:var(--red)}
 .confirm.on{display:flex}
 #msg,#fmsg{font-weight:600}
 [hidden]{display:none!important}
+.lvl{height:8px;background:#2a2140;border-radius:4px;margin-top:10px;overflow:hidden}
+.lvl i{display:block;height:100%;width:0;background:var(--grn)}
+#player p{margin:12px 0 4px;color:#c9bfe2;font-size:14px}
+#player audio{width:100%}
+#rmsg{color:#ffd28a;font-size:15px;margin-top:10px}
+.files{display:grid;gap:8px;margin-top:10px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.frow span{overflow-wrap:anywhere}
+.frow a{color:var(--v1);font-weight:600;padding:10px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
@@ -117,10 +126,10 @@ button.del{border-color:var(--red);color:var(--red)}
  <div>
   <div class="brand"><img src="logo-132.png" alt="" width="44" height="44">Elevô Consultoria</div>
   <h1>Visita de descoberta</h1>
-  <p class="lead">O gravador guarda a conversa. Esta página só garante que você perguntou tudo e marca a hora do que importa, com um toque. Quase nada para digitar.</p>
+  <p class="lead">A página grava a conversa pelo microfone do iPad, mostra o que falta perguntar e marca a hora do que importa, com um toque. Quase nada para digitar.</p>
  </div>
  <ul class="rules">
-  <li><b>Um áudio por conversa</b><span>Grave tudo o que foi autorizado. Trocou de pessoa ou de processo, novo áudio aqui e no gravador.</span></li>
+  <li><b>Um áudio por conversa</b><span>Grave tudo o que foi autorizado. Trocou de pessoa ou de processo, toque em "Novo áudio".</span></li>
   <li><b>Fale para o gravador</b><span>Abra dizendo área, função e processo. Repita os números em voz alta: "então são umas 30 por dia, 5 minutos cada, certo?"</span></li>
   <li><b>Narre o que você vê</b><span>O áudio não enxerga a tela: "ela copiou o valor do e-mail e colou no ERP".</span></li>
   <li><b>Um minuto de resumo ao sair</b><span>Longe da pessoa, grave o que entendeu, o que ficou em dúvida e sua ideia.</span></li>
@@ -141,7 +150,7 @@ button.del{border-color:var(--red);color:var(--red)}
 
 <section id="campo" class="band"><div class="wrap">
  <h2>Em campo</h2>
- <p class="lead">Abra um áudio aqui no mesmo instante em que aperta gravar. Os marcadores guardam o minuto exato para achar o trecho depois.</p>
+ <p class="lead">"Novo áudio" já começa a gravar. Você pode pausar, continuar e ouvir quando quiser. Mantenha esta tela aberta: se trocar de app ou bloquear o iPad, a gravação para.</p>
  <div class="field">
   <div>
    <div class="now" id="now"></div>
@@ -173,16 +182,18 @@ button.del{border-color:var(--red);color:var(--red)}
  <h2>Enviar para o Claude</h2>
  <p class="lead">No mesmo dia, enquanto está fresco.</p>
  <div class="steps">
-  <div><b>Renomeie os áudios</b><p>Use os nomes abaixo, na ordem em que gravou. É o que liga cada arquivo às suas marcações.</p></div>
+  <div><b>Pegue os áudios</b><p>Toque em "Preparar áudios" e depois em "Compartilhar" para salvar em Arquivos, mandar por AirDrop ou e-mail. Os nomes já vêm com o ID de cada conversa.</p></div>
   <div><b>Limpe</b><p>Tire trechos sem autorização, dados de clientes, senhas e o que for confidencial.</p></div>
   <div><b>Envie</b><p>Mande os áudios (ou as transcrições) na conversa e cole o relatório abaixo. Arquivos grandes: um setor por vez.</p></div>
  </div>
- <div id="names"></div>
+ <div id="names" hidden></div>
+ <div class="acts"><button id="prep" type="button">Preparar áudios</button><span id="pmsg" aria-live="polite"></span></div>
+ <div class="files" id="files"></div>
  <div class="acts"><button class="pri" id="copy" type="button">Copiar relatório</button><span id="msg" aria-live="polite"></span></div>
  <textarea id="out" readonly style="margin-top:14px" aria-label="Relatório"></textarea>
  <div class="acts">
   <button class="del" id="reset" type="button">Começar nova visita</button>
-  <div class="confirm" id="conf"><span>Começar uma visita em branco? A atual será apagada deste aparelho. Copie o relatório antes.</span><button class="del" id="yes" type="button">Sim, começar</button><button id="no" type="button">Cancelar</button></div>
+  <div class="confirm" id="conf"><span>Começar uma visita em branco? As anotações e os áudios da visita atual serão apagados deste aparelho. Salve os áudios e copie o relatório antes.</span><button class="del" id="yes" type="button">Sim, começar</button><button id="no" type="button">Cancelar</button></div>
  </div>
 </div></section>
 
@@ -241,7 +252,7 @@ const TIPOS={
 };
 const MARKS=[['num','Número','volume, tempo, valor'],['dor','Dor','reclamação, gargalo'],['sis','Sistema','programa, planilha'],['exc','Exceção','foge da regra'],['ideia','Ideia','dá para automatizar'],['arq','Arquivo','pedir exemplo'],['foto','Foto','tirei foto'],['volta','Voltar','perguntar depois']];
 const EMP=[['nome','Empresa / unidade'],['data','Data da visita'],['contato','Pessoa de referência / cargo'],['setor','Segmento e porte']];
-const KIT=['iPad e celular carregados, carregador na mochila','Gravador testado: gravei 10 segundos e ouvi','Não perturbe ligado','Gravador e esta página lado a lado na tela'];
+const KIT=['iPad e celular carregados, carregador na mochila','Microfone testado: gravei 10 segundos aqui e ouvi','Não perturbe ligado','Bloqueio automático da tela em "Nunca" (Ajustes, Tela e Brilho)'];
 const AUT=[['sim','Gravação e análise autorizadas'],['parcial','Autorização parcial'],['nao','Sem autorização: só resumos meus, depois, sem nomes']];
 const FIM=[['prox','Próximo passo acordado'],['data','Data / responsável'],['pend','Informação que ficou pendente',1],['obs','O que não está em nenhum áudio (impressões, clima, poder de compra)',1]];
 const FCK=['Confirmei a permissão para o material que será compartilhado','Separei ou removi o que não deve ser enviado','Combinei como será a devolutiva'];
@@ -262,7 +273,50 @@ const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Ma
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 const fname=b=>b.id+'_'+(slug(b.nome)||slug(TIPOS[b.tipo][0]));
 const cur=()=>S.cur==null?null:S.blocks[S.cur];
-const mt=(m,b)=>b.end&&m.at>b.end?'às '+clock(m.at):dur(m.at-b.start);
+const mt=(m,b)=>m.t!=null?dur(m.t):b.end&&m.at>b.end?'às '+clock(m.at):dur(m.at-b.start);
+// gravação pelo microfone: pedaços de 3 s salvos no aparelho (IndexedDB)
+const MIME=window.MediaRecorder?(['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t))||''):'';
+const EXT=t=>t.includes('mp4')?'m4a':'webm';
+const R={rec:null,stream:null,b:null,t0:0,state:'idle',an:null,ctx:null,wake:null};
+let idb=null,pend=Promise.resolve();
+function dbx(){return idb?Promise.resolve(idb):new Promise((ok,no)=>{const q=indexedDB.open('elevo-audio',1);q.onupgradeneeded=()=>q.result.createObjectStore('chunks');q.onsuccess=()=>ok(idb=q.result);q.onerror=()=>no(q.error)})}
+const ckey=(vid,b,seg,i)=>`${vid}|${b}|${String(seg).padStart(3,'0')}|${String(i).padStart(6,'0')}`;
+function putChunk(key,val){return dbx().then(d=>new Promise((ok,no)=>{const t=d.transaction('chunks','readwrite');t.objectStore('chunks').put(val,key);t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)}))}
+function getSegs(bid){const pre=S.id+'|'+bid+'|';return dbx().then(d=>new Promise((ok,no)=>{const out=[];const q=d.transaction('chunks').objectStore('chunks').openCursor(IDBKeyRange.bound(pre,pre+'\uffff'));
+ q.onsuccess=()=>{const c=q.result;if(!c){ok(out.map(x=>new Blob(x.parts,{type:x.type})));return}const seg=+c.key.split('|')[2],last=out[out.length-1];
+  if(!last||last.seg!==seg)out.push({seg,type:c.value.type,parts:[c.value.blob]});else last.parts.push(c.value.blob);c.continue()};q.onerror=()=>no(q.error)}))}
+function clearAudio(){return dbx().then(d=>new Promise(ok=>{const t=d.transaction('chunks','readwrite');t.objectStore('chunks').clear();t.oncomplete=ok;t.onerror=ok})).catch(()=>{})}
+const blk=id=>S.blocks.find(x=>x.id===id);
+const recState=b=>R.b===b.id?R.state:'idle';
+const recMs=b=>(b.rec||0)+(R.b===b.id&&R.state==='rec'?Date.now()-R.t0:0);
+const pos=b=>b.mic?recMs(b):(b.end||Date.now())-b.start;
+function settle(){const b=blk(R.b);if(b&&R.state==='rec'){b.rec=(b.rec||0)+Date.now()-R.t0;R.t0=Date.now()}}
+async function wake(){try{R.wake=await navigator.wakeLock.request('screen')}catch(e){}}
+function meter(){try{const AC=window.AudioContext||window.webkitAudioContext;R.ctx=R.ctx||new AC();R.ctx.resume();const an=R.ctx.createAnalyser();an.fftSize=512;R.ctx.createMediaStreamSource(R.stream).connect(an);const buf=new Uint8Array(an.fftSize);R.an=an;
+ const loop=()=>{if(R.an!==an)return;const el=$('lvl');if(el){let w=0;if(R.state==='rec'){an.getByteTimeDomainData(buf);let q=0;for(const v of buf)q+=(v-128)*(v-128);w=Math.min(100,Math.sqrt(q/buf.length)*5)}el.style.width=w+'%'}requestAnimationFrame(loop)};loop()}catch(e){}}
+function release(){R.an=null;try{R.stream&&R.stream.getTracks().forEach(t=>{t.onended=null;t.stop()})}catch(e){}R.stream=null;try{R.ctx&&R.ctx.close()}catch(e){}R.ctx=null;try{R.wake&&R.wake.release()}catch(e){}R.wake=null}
+async function startRec(b){
+ if(!MIME||!navigator.mediaDevices){b.mic=b.rec?1:0;return false}
+ try{if(!R.stream||!R.stream.active)R.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){b.mic=b.rec?1:0;return false}
+ b.mic=1;b.end=0;b.segs=(b.segs||0)+1;const seg=b.segs-1,type=MIME,vid=S.id,bid=b.id;let i=0;
+ const rec=new MediaRecorder(R.stream,{mimeType:type,audioBitsPerSecond:64000});
+ rec.ondataavailable=e=>{if(e.data&&e.data.size){const k=ckey(vid,bid,seg,i++);pend=pend.then(()=>putChunk(k,{blob:e.data,type})).catch(()=>{$('fmsg').textContent='Não consegui salvar o áudio neste aparelho (sem espaço?).'})}};
+ rec.onerror=()=>interrupted();R.stream.getAudioTracks()[0].onended=()=>interrupted();
+ rec.start(3000);Object.assign(R,{rec,b:bid,t0:Date.now(),state:'rec'});meter();wake();return true}
+function stopRec(rel){return new Promise(ok=>{const rec=R.rec;settle();R.rec=null;R.state='idle';R.b=null;
+ const done=()=>{if(rel)release();ok()};if(!rec||rec.state==='inactive'){done();return}rec.onstop=done;try{rec.stop()}catch(e){done()}})}
+function interrupted(){if(R.state==='idle')return;settle();R.rec=null;R.state='idle';R.b=null;release();drawNow();drawAud();save();
+ $('fmsg').textContent='A gravação foi interrompida às '+clock(Date.now())+'. Toque em "Continuar gravando".'}
+function play(segs,k){const u=URL.createObjectURL(segs[k]),el=$('player');if(!el)return;el.innerHTML=`<p>Ouvindo parte ${k+1} de ${segs.length}</p><audio controls autoplay></audio>`;const a=el.querySelector('audio');a.src=u;
+ a.onended=()=>{URL.revokeObjectURL(u);if(k+1<segs.length)play(segs,k+1)};a.play().catch(()=>{})}
+async function listen(b){if(R.rec)await stopRec(true);else release();await pend;let segs=[];try{segs=await getSegs(b.id)}catch(e){}
+ drawNow();drawAud();save();if(!segs.length){const m=$('rmsg');if(m)m.textContent='Ainda não há áudio salvo nesta conversa.';return}play(segs,0)}
+let FILES=[];
+async function prepFiles(){$('pmsg').textContent='Preparando…';if(R.rec)await stopRec(true);await pend;FILES=[];
+ for(const b of S.blocks){let segs=[];try{segs=await getSegs(b.id)}catch(e){}segs.forEach((bl,k)=>FILES.push(new File([bl],fname(b)+(segs.length>1?'_parte'+(k+1):'')+'.'+EXT(bl.type),{type:bl.type})))}
+ drawField();const mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
+ $('files').innerHTML=FILES.map((f,i)=>`<div class="frow"><span><b>${esc(f.name)}</b> · ${mb(f.size)}</span><button type="button" data-share="${i}">Compartilhar</button><a download="${esc(f.name)}" href="${URL.createObjectURL(f)}">Baixar</a></div>`).join('')+(FILES.length>1?'<div class="acts"><button type="button" class="pri" data-share="all">Compartilhar todos</button></div>':'');
+ $('pmsg').textContent=FILES.length?FILES.length+' arquivo(s) prontos.':'Nenhum áudio gravado nesta visita.'}
 const covN=b=>TIPOS[b.tipo][1].filter((c,i)=>b.cov[i]).length;
 
 // salvamento: aparelho sempre; nuvem quando disponível
@@ -295,36 +349,51 @@ function drawNow(){const b=cur(),n='A'+String(S.blocks.length+1).padStart(2,'0')
  if(form){$('now').innerHTML=`<div class="id">Novo áudio ${n}</div><div class="pills">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" data-tipo="${k}" aria-pressed="${form.tipo===k}">${t[0]}</button>`).join('')}</div>
   <label for="newname" style="color:#c9bfe2">Área e processo, ou com quem é a conversa</label><input id="newname" placeholder="ex.: Financeiro, contas a pagar" value="${esc(form.nome)}">
   <div class="acts"><button class="pri" type="button" id="go">Começar ${n} agora</button><button type="button" id="cancel">Cancelar</button></div>`;return}
- if(!b){$('now').innerHTML=`<div class="id">Nenhum áudio aberto</div><div class="nm">Aperte gravar no gravador e abra o primeiro áudio aqui.</div><div class="acts"><button class="pri" type="button" id="new">Novo áudio</button></div>`;return}
- $('now').innerHTML=`<div class="id">${b.id} · ${TIPOS[b.tipo][0]}${b.end?' · encerrado':' · gravando'}</div><div class="nm">${esc(b.nome)||'Sem nome'}</div><div class="tm" id="tm">${dur((b.end||Date.now())-b.start)}</div>
-  <div class="acts"><button class="pri" type="button" id="new">Novo áudio</button>${b.end?'':'<button type="button" id="end">Encerrar este</button>'}</div>`}
+ if(!b){$('now').innerHTML=`<div class="id">Nenhum áudio aberto</div><div class="nm">Toque em "Novo áudio" para começar a gravar.</div><div class="acts"><button class="pri" type="button" id="new">Novo áudio</button></div>`;return}
+ const st=recState(b),lab=!b.mic?'sem microfone: grave no app Gravador':st==='rec'?'gravando':st==='paused'?'em pausa':b.end?'encerrado':'parado';
+ const B=st==='rec'?'<button class="pri" type="button" id="pause">Pausar</button><button type="button" id="end">Encerrar</button><button type="button" id="new">Novo áudio</button>'
+  :st==='paused'?'<button class="pri" type="button" id="resume">Continuar</button><button type="button" id="listen">Ouvir</button><button type="button" id="end">Encerrar</button>'
+  :(MIME?`<button class="pri" type="button" id="resume">${b.rec?'Continuar gravando':'Gravar'}</button>`:'')+(b.rec?'<button type="button" id="listen">Ouvir</button>':'')+'<button type="button" id="new">Novo áudio</button>'+(!b.mic&&!b.end?'<button type="button" id="end">Encerrar</button>':'');
+ $('now').innerHTML=`<div class="id">${b.id} · ${TIPOS[b.tipo][0]} · ${lab}</div><div class="nm">${esc(b.nome)||'Sem nome'}</div><div class="tm" id="tm">${dur(pos(b))}</div>${st==='rec'?'<div class="lvl" title="Nível do microfone"><i id="lvl"></i></div>':''}
+  <div class="acts">${B}</div><div id="rmsg" aria-live="polite"></div><div id="player"></div>`}
 function drawCov(){const b=cur();$('covt').textContent=b?'O que não pode faltar em '+b.id:'O que não pode faltar';
  const t=b?b.tipo:(form?form.tipo:'dono');$('cov').innerHTML=TIPOS[t][1].map((c,i)=>tick('data-cov',i,b&&b.cov[i],c[0],c[1])).join('')}
 function drawLog(){const b=cur();const L=b?S.marks.filter(m=>m.b===b.id).sort((x,y)=>y.at-x.at):[];
  $('log').innerHTML=L.map(m=>`<li><time>${mt(m,b)}</time><span class="tg">${MARKS.find(k=>k[0]===m.tipo)[1]}</span><input data-m="${m.id}" aria-label="Nota do marcador" placeholder="nota (opcional)" value="${esc(m.nota)}"><button type="button" data-rm="${m.id}" aria-label="Apagar marcador">Apagar</button></li>`).join('')||(b?'<li style="display:block" class="note">Nenhum marcador neste áudio ainda.</li>':'')}
 function drawAud(){$('aud').innerHTML=S.blocks.map((b,i)=>{const n=TIPOS[b.tipo][1].length,c=covN(b);
- return `<button type="button" data-open="${i}" aria-current="${S.cur===i}"><b>${b.id}</b><span>${esc(b.nome)||TIPOS[b.tipo][0]}<span class="bar"><i style="width:${c/n*100}%"></i></span></span><span class="meta">${clock(b.start)} · ${b.end?dur(b.end-b.start):'gravando'}<br>${c}/${n} · ${S.marks.filter(m=>m.b===b.id).length} marcadores</span></button>`}).join('')||'<p class="note">Cada conversa gravada aparece aqui, com o que já foi coberto.</p>'}
+ return `<button type="button" data-open="${i}" aria-current="${S.cur===i}"><b>${b.id}</b><span>${esc(b.nome)||TIPOS[b.tipo][0]}<span class="bar"><i style="width:${c/n*100}%"></i></span></span><span class="meta">${clock(b.start)} · ${dur(pos(b))}${recState(b)==='rec'?' · gravando':''}<br>${c}/${n} · ${S.marks.filter(m=>m.b===b.id).length} marcadores</span></button>`}).join('')||'<p class="note">Cada conversa gravada aparece aqui, com o que já foi coberto.</p>'}
 function drawField(){drawNow();drawCov();drawLog();drawAud()}
 function drawAll(){drawStatic();drawField();$('out').value=report();$('names').textContent=S.blocks.map(fname).join('\n')||'Os nomes aparecem aqui conforme você abre os áudios.'}
 
 function report(){const e=S.emp,ln=(o,arr)=>arr.map(f=>o[f[0]]?`- ${f[1]}: ${o[f[0]]}`:'').filter(Boolean).join('\n')||'- (não preenchido)';
- let r=`Claude, sou da Elevô Consultoria. Estou enviando os áudios autorizados de uma visita de descoberta e este índice. Cada áudio tem um ID (A01, A02…) e marcadores com o minuto do trecho. Ouça ou leia cada áudio pelo ID e monte: os processos reais, com ferramentas, volumes, tempos, esperas e exceções; as oportunidades de eficiência (com IA, sem IA ou ambos), priorizadas por impacto, viabilidade e risco; e as alternativas de solução. Separe fatos de hipóteses, liste o que faltou perguntar (use os itens "não coberto") e as perguntas para eu levar de volta. Não invente valores nem prometa retorno. No fim, sugira um piloto, a estrutura da proposta e um resumo para apresentar ao cliente.
+ let r=`Claude, sou da Elevô Consultoria. Estou enviando os áudios autorizados de uma visita de descoberta e este índice. Cada áudio tem um ID (A01, A02…) e marcadores com o minuto do trecho, contado no tempo gravado (se o áudio tiver mais de uma parte, o minuto soma as partes na ordem). Ouça ou leia cada áudio pelo ID e monte: os processos reais, com ferramentas, volumes, tempos, esperas e exceções; as oportunidades de eficiência (com IA, sem IA ou ambos), priorizadas por impacto, viabilidade e risco; e as alternativas de solução. Separe fatos de hipóteses, liste o que faltou perguntar (use os itens "não coberto") e as perguntas para eu levar de volta. Não invente valores nem prometa retorno. No fim, sugira um piloto, a estrutura da proposta e um resumo para apresentar ao cliente.
 
 # Visita\n${ln(e,EMP)}\n- Autorização: ${(AUT.find(a=>a[0]===S.aut)||[,'não registrada'])[1]}${e.autnota?'\n- Não gravar/compartilhar: '+e.autnota:''}\n\n# Áudios (${S.blocks.length})\n`;
  S.blocks.forEach(b=>{const C=TIPOS[b.tipo][1],ok=C.filter((c,i)=>b.cov[i]).map(c=>c[0]),no=C.filter((c,i)=>!b.cov[i]).map(c=>c[0]),M=S.marks.filter(m=>m.b===b.id).sort((x,y)=>x.at-y.at);
-  r+=`\n## ${b.id} · ${TIPOS[b.tipo][0]}${b.nome?' · '+b.nome:''}\n- Arquivo: ${fname(b)}\n- Início ${clock(b.start)}, duração ${b.end?dur(b.end-b.start):'não encerrado'}\n- Coberto: ${ok.join('; ')||'-'}\n- Não coberto: ${no.join('; ')||'-'}\n`+(M.length?'- Marcadores (minuto do áudio):\n'+M.map(m=>`  - ${mt(m,b)} ${MARKS.find(k=>k[0]===m.tipo)[1]}${m.nota?': '+m.nota:''}`).join('\n')+'\n':'')});
+  r+=`\n## ${b.id} · ${TIPOS[b.tipo][0]}${b.nome?' · '+b.nome:''}\n- Arquivo: ${fname(b)}${b.segs>1?' (em '+b.segs+' partes: _parte1, _parte2…)':''}\n- Início ${clock(b.start)}, ${b.mic?'tempo gravado '+dur(b.rec||0):'duração '+(b.end?dur(b.end-b.start):'não encerrado')}\n- Coberto: ${ok.join('; ')||'-'}\n- Não coberto: ${no.join('; ')||'-'}\n`+(M.length?'- Marcadores (minuto do áudio):\n'+M.map(m=>`  - ${mt(m,b)} ${MARKS.find(k=>k[0]===m.tipo)[1]}${m.nota?': '+m.nota:''}`).join('\n')+'\n':'')});
  r+=`\n# Fechamento\n${ln(S.fim,FIM)}\n${FCK.map((f,i)=>`- [${S.fck[i]?'x':' '}] ${f}`).join('\n')}\n`;return r}
 
 function closeCur(){const b=cur();if(b&&!b.end)b.end=Date.now()}
-document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
  if(t.id==='new'){form={tipo:S.blocks.length?'exec':'dono',nome:''};drawNow();drawCov();return}
  if(t.id==='cancel'){form=null;drawNow();drawCov();return}
  if(d.tipo){form.tipo=d.tipo;form.nome=$('newname').value;drawNow();drawCov();return}
- if(t.id==='go'){closeCur();S.blocks.push({id:'A'+String(S.blocks.length+1).padStart(2,'0'),tipo:form.tipo,nome:$('newname').value.trim(),start:Date.now(),end:0,cov:{}});S.cur=S.blocks.length-1;form=null;drawField();save();return}
- if(t.id==='end'){closeCur();drawField();save();return}
- if(d.open!==undefined){S.cur=+d.open;form=null;drawField();save();return}
+ if(t.id==='go'){const nb={id:'A'+String(S.blocks.length+1).padStart(2,'0'),tipo:form.tipo,nome:$('newname').value.trim(),start:Date.now(),end:0,cov:{},rec:0,segs:0,mic:0};
+  if(R.rec)await stopRec(false);closeCur();S.blocks.push(nb);S.cur=S.blocks.length-1;form=null;const ok=await startRec(nb);drawField();save();
+  if(!ok)$('fmsg').textContent='Não consegui usar o microfone. Libere o microfone para este site nos Ajustes do Safari, ou grave no app Gravador.';else $('fmsg').textContent='';return}
+ if(t.id==='pause'){if(R.rec&&R.state==='rec'){settle();try{R.rec.pause()}catch(e){}R.state='paused';try{R.rec.requestData()}catch(e){}}drawNow();drawAud();save();return}
+ if(t.id==='resume'){const b=cur();if(!b)return;$('fmsg').textContent='';
+  if(R.b===b.id&&R.state==='paused'&&R.rec&&R.rec.state==='paused'){R.rec.resume();R.t0=Date.now();R.state='rec';wake()}
+  else{if(R.rec)await stopRec(false);const ok=await startRec(b);if(!ok)$('fmsg').textContent='Não consegui usar o microfone.'}
+  drawNow();drawAud();save();return}
+ if(t.id==='listen'){const b=cur();if(b)await listen(b);return}
+ if(t.id==='prep'){await prepFiles();return}
+ if(d.share!==undefined){const fs=d.share==='all'?FILES:[FILES[+d.share]];
+  if(navigator.canShare&&navigator.canShare({files:fs}))navigator.share({files:fs}).catch(()=>{});else $('pmsg').textContent='Este navegador não compartilha arquivos: use "Baixar".';return}
+ if(t.id==='end'){if(R.rec)await stopRec(true);closeCur();drawField();save();return}
+ if(d.open!==undefined){if(+d.open!==S.cur&&R.rec){await stopRec(true);closeCur()}S.cur=+d.open;form=null;drawField();save();return}
  if(d.cov!==undefined){const b=cur();if(!b){$('fmsg').textContent='Abra um áudio primeiro.';return}b.cov[d.cov]=b.cov[d.cov]?0:1;t.setAttribute('aria-pressed',b.cov[d.cov]?'true':'false');drawAud();save();return}
- if(d.mk){const b=cur();if(!b){$('fmsg').textContent='Abra um áudio antes de marcar.';return}$('fmsg').textContent='';S.marks.push({id:'m'+Date.now(),b:b.id,at:Date.now(),tipo:d.mk,nota:''});drawLog();drawAud();save();return}
+ if(d.mk){const b=cur();if(!b){$('fmsg').textContent='Abra um áudio antes de marcar.';return}$('fmsg').textContent='';S.marks.push({id:'m'+Date.now(),b:b.id,at:Date.now(),t:pos(b),tipo:d.mk,nota:''});drawLog();drawAud();save();return}
  if(d.rm){S.marks=S.marks.filter(m=>m.id!==d.rm);drawLog();drawAud();save();return}
  if(d.kit!==undefined){S.kit[d.kit]=S.kit[d.kit]?0:1;t.setAttribute('aria-pressed',S.kit[d.kit]?'true':'false');save();return}
  if(d.fck!==undefined){S.fck[d.fck]=S.fck[d.fck]?0:1;t.setAttribute('aria-pressed',S.fck[d.fck]?'true':'false');save();return}
@@ -332,13 +401,18 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t
  if(t.id==='copy'){const o=$('out');navigator.clipboard.writeText(o.value).then(()=>{$('msg').textContent='Copiado. Cole na conversa com o Claude.'},()=>{o.focus();o.select();$('msg').textContent='Texto selecionado: toque em Copiar.'});return}
  if(t.id==='reset'){$('conf').classList.add('on');return}
  if(t.id==='no'){$('conf').classList.remove('on');return}
- if(t.id==='yes'){clearTimeout(timer);const go=()=>{S=blank();form=null;$('conf').classList.remove('on');drawAll();save();$('msg').textContent='Nova visita iniciada.';scrollTo(0,0)};dirty?push().then(go,go):go();return}
+ if(t.id==='yes'){clearTimeout(timer);if(R.rec)await stopRec(true);await pend;await clearAudio();FILES=[];$('files').innerHTML='';$('pmsg').textContent='';const go=()=>{S=blank();form=null;$('conf').classList.remove('on');drawAll();save();$('msg').textContent='Nova visita iniciada.';scrollTo(0,0)};dirty?push().then(go,go):go();return}
 });
 document.addEventListener('input',ev=>{const el=ev.target,d=el.dataset;
  if(d.k){const [g,k]=d.k.split('.');S[g][k]=el.value;save()}
  else if(d.m){const m=S.marks.find(x=>x.id===d.m);if(m){m.nota=el.value;save()}}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='newname')$('go').click()});
-setInterval(()=>{const b=cur(),el=$('tm');if(b&&!b.end&&el)el.textContent=dur(Date.now()-b.start)},1000);
+setInterval(()=>{const b=cur(),el=$('tm');if(b&&el&&(recState(b)==='rec'||(!b.mic&&!b.end)))el.textContent=dur(pos(b))},500);
+setInterval(()=>{if(R.state==='rec'){settle();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
+ if(R.state!=='idle'){const tr=R.stream&&R.stream.getAudioTracks()[0];if(!R.rec||R.rec.state==='inactive'||!tr||tr.readyState==='ended')interrupted();else if(R.state==='rec')wake()}});
+addEventListener('pagehide',()=>{if(R.state==='rec'){settle();try{R.rec.requestData()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 drawAll();initDb();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
