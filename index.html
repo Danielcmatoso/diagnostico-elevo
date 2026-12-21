@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Elevô">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0712">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Diagnóstico Elevô Consultoria</title>
+<meta name="claude:search" content="Copiloto de gravação da Elevô Consultoria para uma visita de descoberta numa empresa, pensado para iPad. O consultor grava cada conversa em áudio e usa a página para abrir um áudio numerado (A01, A02…), ver o que não pode faltar perguntar, tocar em marcadores com a hora exata (número, dor, sistema, exceção, ideia) e fechar a visita. As anotações ficam salvas e viram um relatório para copiar junto com os áudios. Visual preto e roxo, com botões grandes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111418;--mut:#5a6270;--line:#e3e1ea;--card:#f6f5fa;--soft:#f1eafe;--red:#e5484d;--amb:#f5a524;--grn:#12a150;--v1:#7b3ff2;--v2:#a66bf7;--v3:#4b22d6;--blk:#0a0712}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0b16;--ink:#eef1f5;--mut:#a49fb5;--line:#2a2438;--card:#171223;--soft:#1d1530;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e0b16;--ink:#eef1f5;--mut:#a49fb5;--line:#2a2438;--card:#171223;--soft:#1d1530;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;font-weight:800;margin:0 0 8px}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.1;font-weight:800;margin:0 0 6px}
+h3{font-size:18px;margin:0}
+p{margin:0 0 10px;max-width:70ch}
+.lead{color:var(--mut);font-size:17px}
+.note{font-size:14px;color:var(--mut)}
+header{background:var(--blk);color:#f3eefe;border-bottom:6px solid var(--v1);padding-top:max(env(safe-area-inset-top,0px),clamp(22px,3.5vw,44px))!important}
+header .lead{color:#b9aed3}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-weight:800;font-size:20px;color:#fff}
+.brand svg{width:44px;height:44px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,4vw,48px);align-items:start}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rules li{background:#16102a;border-left:6px solid var(--v1);border-radius:10px;padding:10px 14px}
+.rules b{display:block;color:#fff}
+.rules span{color:#c9bfe2;font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(4vw,16px);align-items:center}
+.scroll{overflow-x:auto}
+nav a{flex:none;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{background:var(--card)}
+#sync{flex:none;margin-left:auto;font-size:14px;color:var(--mut);padding-left:12px}
+section{border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 16px;margin-top:16px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+input,textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--v2);outline-offset:1px;border-color:var(--v1)}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.pri{background:var(--v1);border-color:var(--v1);color:#fff}
+button.del{border-color:var(--red);color:var(--red)}
+.say{background:#1b1330;color:#f3eefe;border-left:6px solid var(--v1);border-radius:12px;padding:14px 18px;margin-top:16px;max-width:900px}
+.say b{display:block;color:var(--v2);font-size:14px;margin-bottom:4px}
+.say p{margin:0;font-size:17px}
+.tick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px;margin-top:12px}
+.tick button{display:flex;gap:12px;align-items:flex-start;text-align:left;font-weight:400;padding:10px 12px}
+.tick button::before{content:"";flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--mut);margin-top:1px}
+.tick button[aria-pressed=true]{background:var(--soft);border-color:var(--v1)}
+.tick button[aria-pressed=true]::before{background:var(--v1);border-color:var(--v1);box-shadow:inset 0 0 0 3px var(--soft)}
+.tick b{display:block;font-weight:600}
+.tick small{display:block;color:var(--mut);font-size:14px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+@media(max-width:700px){.hero,.field{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:701px){.field>div:first-child{position:sticky;top:64px}.log{max-height:26vh;overflow-y:auto}}
+.now{background:var(--blk);color:#fff;border-radius:16px;padding:18px}
+.now .id{font-size:15px;color:var(--v2);font-weight:700}
+.now .nm{font-size:22px;font-weight:800;line-height:1.15;margin:2px 0 8px;overflow-wrap:anywhere}
+.now .tm{font-size:clamp(44px,8vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.now .acts button{background:transparent;color:#fff;border-color:#4a3d6e}
+.now .acts button.pri{background:var(--v1);border-color:var(--v1)}
+.now input{background:#16102a;color:#fff;border-color:#3a2d5c}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pills button{border-radius:999px;min-height:44px;padding:8px 14px;font-size:15px;background:transparent;color:#fff;border-color:#4a3d6e}
+.pills button[aria-pressed=true]{background:#fff;color:var(--blk);border-color:#fff}
+.marks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.marks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.marks button{min-height:68px;padding:8px 6px;font-weight:700;background:var(--soft);border-color:transparent}
+.marks button:active{background:var(--v1);color:#fff}
+.marks small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.log{list-style:none;margin:12px 0 0;padding:0}
+.log li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.log time{font-weight:800;font-variant-numeric:tabular-nums}
+.log .tg{font-weight:700;color:var(--v1);font-size:15px}
+.log input{min-height:44px;padding:8px 10px}
+.log button{min-height:44px;padding:6px 12px;border-color:transparent;color:var(--mut)}
+@media(max-width:520px){.log li{grid-template-columns:auto minmax(0,1fr) auto}.log input{grid-column:1/-1;order:4}}
+.aud{margin-top:10px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.aud button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;font-weight:400}
+.aud button[aria-current=true]{border-color:var(--v1);background:var(--soft)}
+.aud b{font-variant-numeric:tabular-nums}
+.aud .bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.aud .bar i{display:block;height:100%;background:var(--grn)}
+.aud .meta{font-size:14px;color:var(--mut);text-align:right;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
+.steps div{border-top:6px solid var(--v1);padding-top:10px}
+.steps p{font-size:15px;margin:4px 0 0}
+#names{font:15px/1.6 ui-monospace,Consolas,monospace;background:var(--card);border-radius:10px;padding:12px 14px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#out{min-height:240px;font:14px/1.5 ui-monospace,Consolas,monospace}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);padding:10px 14px;border-radius:12px}
+.confirm.on{display:flex}
+#msg,#fmsg{font-weight:600}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+ <div>
+  <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4b22d6"/><stop offset="1" stop-color="#c98cff"/></linearGradient></defs><path fill="url(#g)" d="M14 30 Q14 8 36 8 H92 L74 26 Q68 32 58 32 H34 Q24 32 14 46Z"/><path fill="url(#g)" d="M14 62 Q14 40 36 40 H70 L52 58 Q48 62 40 62 H34 Q24 62 14 78Z"/><path fill="url(#g)" d="M8 96 Q56 80 86 30 Q90 60 62 82 Q50 92 30 92Z"/><path fill="#c98cff" d="M84 18 L96 10 L92 26 L86 30 L80 24Z"/></svg>Elevô Consultoria</div>
+  <h1>Visita de descoberta</h1>
+  <p class="lead">O gravador guarda a conversa. Esta página só garante que você perguntou tudo e marca a hora do que importa, com um toque. Quase nada para digitar.</p>
+ </div>
+ <ul class="rules">
+  <li><b>Um áudio por conversa</b><span>Grave tudo o que foi autorizado. Trocou de pessoa ou de processo, novo áudio aqui e no gravador.</span></li>
+  <li><b>Fale para o gravador</b><span>Abra dizendo área, função e processo. Repita os números em voz alta: "então são umas 30 por dia, 5 minutos cada, certo?"</span></li>
+  <li><b>Narre o que você vê</b><span>O áudio não enxerga a tela: "ela copiou o valor do e-mail e colou no ERP".</span></li>
+  <li><b>Um minuto de resumo ao sair</b><span>Longe da pessoa, grave o que entendeu, o que ficou em dúvida e sua ideia.</span></li>
+ </ul>
+</div></header>
+
+<nav><div class="scroll"><a href="#antes">Antes</a><a href="#campo">Em campo</a><a href="#fechamento">Fechamento</a><a href="#enviar">Enviar</a><span id="sync">Salvo neste aparelho</span></div></nav>
+
+<section id="antes" class="band"><div class="wrap">
+ <h2>Antes de entrar</h2>
+ <p class="lead">Dois minutos no carro.</p>
+ <div class="grid" id="f-emp"></div>
+ <div class="tick" id="f-kit"></div>
+ <div class="say"><b>Diga ao chegar</b><p>"Quero conhecer como a operação funciona e ver onde dá para simplificar o trabalho. Posso gravar as conversas para analisar depois, inclusive com ferramenta de IA? Não vamos registrar dados sensíveis."</p></div>
+ <div class="tick" id="f-aut"></div>
+ <div class="grid"><div class="full"><label for="emp-autnota">O que não pode ser gravado ou compartilhado</label><input id="emp-autnota" data-k="emp.autnota"></div></div>
+</div></section>
+
+<section id="campo" class="band"><div class="wrap">
+ <h2>Em campo</h2>
+ <p class="lead">Abra um áudio aqui no mesmo instante em que aperta gravar. Os marcadores guardam o minuto exato para achar o trecho depois.</p>
+ <div class="field">
+  <div>
+   <div class="now" id="now"></div>
+   <h3 style="margin-top:20px">Marcar este momento</h3>
+   <p class="note" style="margin:2px 0 10px">Um toque. A nota é opcional; no teclado do iPad, o microfone dita por você.</p>
+   <div class="marks" id="marks"></div>
+   <span id="fmsg" aria-live="polite"></span>
+   <ul class="log" id="log"></ul>
+  </div>
+  <div>
+   <h3 id="covt">O que não pode faltar neste áudio</h3>
+   <p class="note" style="margin:2px 0 0">Toque quando o assunto já estiver gravado. O que ficar em branco é o que falta perguntar.</p>
+   <div class="tick" id="cov" style="grid-template-columns:minmax(0,1fr)"></div>
+  </div>
+ </div>
+ <h3 style="margin-top:26px">Áudios de hoje</h3>
+ <div class="aud" id="aud"></div>
+</div></section>
+
+<section id="fechamento" class="band"><div class="wrap">
+ <h2>Fechamento</h2>
+ <p class="lead">Abra um áudio do tipo "Fechamento" para a conversa final. Aqui fica só o combinado.</p>
+ <div class="say"><b>Devolutiva oral</b><p>"Hoje consegui entender melhor a operação. Vou analisar as conversas para separar o que é oportunidade real do que ainda precisa ser validado. Aí te apresento as alternativas e o que faz sentido priorizar."</p></div>
+ <div class="grid" id="f-fim"></div>
+ <div class="tick" id="f-fck"></div>
+</div></section>
+
+<section id="enviar" class="band"><div class="wrap">
+ <h2>Enviar para o Claude</h2>
+ <p class="lead">No mesmo dia, enquanto está fresco.</p>
+ <div class="steps">
+  <div><b>Renomeie os áudios</b><p>Use os nomes abaixo, na ordem em que gravou. É o que liga cada arquivo às suas marcações.</p></div>
+  <div><b>Limpe</b><p>Tire trechos sem autorização, dados de clientes, senhas e o que for confidencial.</p></div>
+  <div><b>Envie</b><p>Mande os áudios (ou as transcrições) na conversa e cole o relatório abaixo. Arquivos grandes: um setor por vez.</p></div>
+ </div>
+ <div id="names"></div>
+ <div class="acts"><button class="pri" id="copy" type="button">Copiar relatório</button><span id="msg" aria-live="polite"></span></div>
+ <textarea id="out" readonly style="margin-top:14px" aria-label="Relatório"></textarea>
+ <div class="acts">
+  <button class="del" id="reset" type="button">Começar nova visita</button>
+  <div class="confirm" id="conf"><span>Começar uma visita em branco? A atual será apagada deste aparelho. Copie o relatório antes.</span><button class="del" id="yes" type="button">Sim, começar</button><button id="no" type="button">Cancelar</button></div>
+ </div>
+</div></section>
+
+<script>
+{
+const TIPOS={
+ dono:['Conversa com o dono',[
+  ['Dia normal','Como funciona um dia normal? O que entra, o que sai, quem participa?'],
+  ['O que mais toma tempo','Se pudesse tirar uma tarefa do time amanhã, qual seria?'],
+  ['Erros e reclamações','Onde acontece mais erro, retrabalho ou reclamação de cliente?'],
+  ['Gargalo de crescimento','O que travaria se o volume dobrasse?'],
+  ['Informação que falta','Que número você queria ter na mão e não tem, ou demora para ter?'],
+  ['Sistemas e canais','ERP, planilhas, WhatsApp, e-mail, CRM. Quem é o fornecedor?'],
+  ['Tentativas anteriores','Já tentaram automatizar ou trocar de sistema? O que deu certo e errado?'],
+  ['Urgência','Tem prazo, meta ou evento que torna isso urgente?'],
+  ['Decisão e investimento','Quem decide? Quanto isso custa hoje e quanto faz sentido investir?'],
+  ['Áreas liberadas','Quais áreas e pessoas posso acompanhar hoje? Me apresenta?']]],
+ exec:['Processo com quem executa',[
+  ['Abertura falada','Diga no áudio: área, função da pessoa e nome do processo.'],
+  ['O que dispara','Como você fica sabendo que tem que fazer? Chega e-mail, pedido, horário?'],
+  ['Demonstração real','Me mostra uma vez, do início ao fim, como faz hoje. Narre o que vê na tela.'],
+  ['De onde vem e para onde vai','De onde vem a informação (PDF, e-mail, papel, sistema)? Para quem vai depois?'],
+  ['Sistemas e telas','Quais programas e planilhas abre? Diga os nomes em voz alta.'],
+  ['Volume','Quantas vezes por dia, semana ou mês? Repita o número em voz alta.'],
+  ['Tempo ativo e espera','Quanto tempo leva cada uma? Quanto fica parado esperando alguém?'],
+  ['Aprovação','Quem precisa aprovar ou decidir? Por onde (WhatsApp, e-mail, sistema)?'],
+  ['Erros e retrabalho','O que costuma dar errado? Com que frequência? O que acontece aí?'],
+  ['Exceções','Quando não segue a regra? Quando você decide na hora?'],
+  ['Resultado certo','O que precisa estar correto no final? Como sabem que terminou?'],
+  ['Dependência de pessoa','Se você sumisse uma semana, o que travaria?'],
+  ['Exemplo pedido','Peça modelo, planilha ou print sem dados sensíveis. Fotografe se deixarem.'],
+  ['Resumo de 1 minuto','Depois de sair: o que entendi, o que ficou em dúvida, minha ideia.']]],
+ volta:['Volta pela empresa',[
+  ['Redigitação','Gente digitando a mesma informação em dois lugares.'],
+  ['Planilhas manuais','Planilhas grandes atualizadas à mão.'],
+  ['WhatsApp como sistema','Pedidos e aprovações rodando por mensagem.'],
+  ['Relatórios manuais','Relatório montado à mão toda semana ou mês.'],
+  ['Perguntas repetidas','As mesmas dúvidas de clientes respondidas o dia todo.'],
+  ['Documentos digitados','PDF, nota ou boleto lido e digitado à mão.'],
+  ['Conferência manual','Extrato x sistema, pedido x estoque.'],
+  ['Papel circulando','Fichas, pranchetas, impressões.'],
+  ['Pessoa-chave','Alguém que é o único que sabe fazer.'],
+  ['Fila e espera','Trabalho parado esperando uma pessoa.']]],
+ resumo:['Resumo meu',[
+  ['O que entendi','O processo, com as minhas palavras.'],
+  ['Números','O que foi dito de volume e tempo, e o que falta medir.'],
+  ['Dúvidas','O que ficou sem resposta e a quem perguntar.'],
+  ['Minha ideia','O que eu automatizaria aqui, e por quê.']]],
+ fech:['Fechamento com o dono',[
+  ['Devolutiva dita','Sem prometer ferramenta nem resultado.'],
+  ['O que ele prioriza','Do que vimos hoje, o que mais incomoda?'],
+  ['Números validados','Conferi com ele os volumes e tempos que ouvi?'],
+  ['Acessos','Quem valida os processos e libera acessos de teste?'],
+  ['Restrições','Dados sensíveis, contratos, TI, resistência da equipe.'],
+  ['Próximo passo','O que entrego, quando, e em que formato.']]]
+};
+const MARKS=[['num','Número','volume, tempo, valor'],['dor','Dor','reclamação, gargalo'],['sis','Sistema','programa, planilha'],['exc','Exceção','foge da regra'],['ideia','Ideia','dá para automatizar'],['arq','Arquivo','pedir exemplo'],['foto','Foto','tirei foto'],['volta','Voltar','perguntar depois']];
+const EMP=[['nome','Empresa / unidade'],['data','Data da visita'],['contato','Pessoa de referência / cargo'],['setor','Segmento e porte']];
+const KIT=['iPad e celular carregados, carregador na mochila','Gravador testado: gravei 10 segundos e ouvi','Não perturbe ligado','Gravador e esta página lado a lado na tela'];
+const AUT=[['sim','Gravação e análise autorizadas'],['parcial','Autorização parcial'],['nao','Sem autorização: só resumos meus, depois, sem nomes']];
+const FIM=[['prox','Próximo passo acordado'],['data','Data / responsável'],['pend','Informação que ficou pendente',1],['obs','O que não está em nenhum áudio (impressões, clima, poder de compra)',1]];
+const FCK=['Confirmei a permissão para o material que será compartilhado','Separei ou removi o que não deve ser enviado','Combinei como será a devolutiva'];
+
+const KEY='elevo-campo-v2';
+const today=()=>{const d=new Date();return [d.getDate(),d.getMonth()+1,d.getFullYear()].map(n=>String(n).padStart(2,'0')).join('/')};
+const blank=()=>({id:'v'+Date.now(),emp:{data:today()},aut:'',kit:{},blocks:[],cur:null,marks:[],fim:{},fck:{},upd:0});
+const pristine=s=>!s.blocks.length&&!s.emp.nome&&!s.marks.length;
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(window.claude?.hot?.data?.blocks)S=window.claude.hot.data;
+if(!S||!S.blocks)S=blank();
+window.claude?.hot?.snapshot?.(()=>S);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clock=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
+const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const fname=b=>b.id+'_'+(slug(b.nome)||slug(TIPOS[b.tipo][0]));
+const cur=()=>S.cur==null?null:S.blocks[S.cur];
+const mt=(m,b)=>b.end&&m.at>b.end?'às '+clock(m.at):dur(m.at-b.start);
+const covN=b=>TIPOS[b.tipo][1].filter((c,i)=>b.cov[i]).length;
+
+// salvamento: aparelho sempre; nuvem quando disponível
+let db=null,canPush=false,timer=0,pushing=false,dirty=false;
+function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ $('out').value=report();$('names').textContent=S.blocks.map(fname).join('\n')||'Os nomes aparecem aqui conforme você abre os áudios.';
+ dirty=true;clearTimeout(timer);timer=setTimeout(push,1500)}
+async function push(){if(!db||!canPush||pushing||!dirty)return;pushing=true;dirty=false;const id=S.id,at=S.upd;
+ try{await db.doc('visits/'+id).set({upd:at,empresa:S.emp.nome||'',data:S.emp.data||'',json:JSON.stringify(S)});
+  await db.doc('visits/atual').set({id,upd:at});$('sync').textContent='Salvo na nuvem '+clock(at)}
+ catch(e){dirty=true;$('sync').textContent='Salvo neste aparelho'}
+ pushing=false;if(dirty){clearTimeout(timer);timer=setTimeout(push,3000)}}
+async function initDb(){try{const d=await window.claude?.use?.('db');if(!d)return;db=d;
+  let snap=await db.doc('visits/'+S.id).get();
+  if(!snap.exists&&pristine(S)){const p=await db.doc('visits/atual').get();if(p.exists&&p.data().id)snap=await db.doc('visits/'+p.data().id).get()}
+  if(snap.exists){const r=snap.data();if((r.upd||0)>(S.upd||0)||pristine(S)){const n=JSON.parse(r.json);if(n&&n.blocks){S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}drawAll()}}}
+  canPush=true;$('sync').textContent=S.upd?'Salvo na nuvem':'Nuvem pronta';if(dirty)push()}catch(e){}}
+
+function fld(g,f){const id=g+'-'+f[0],v=esc(S[g][f[0]]);return `<div class="${f[2]?'full':''}"><label for="${id}">${f[1]}</label>${f[2]?`<textarea id="${id}" data-k="${g}.${f[0]}">${v}</textarea>`:`<input id="${id}" data-k="${g}.${f[0]}" value="${v}">`}</div>`}
+const tick=(attr,i,on,t,sub)=>`<button type="button" ${attr}="${i}" aria-pressed="${on?'true':'false'}"><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
+function drawStatic(){
+ $('f-emp').innerHTML=EMP.map(f=>fld('emp',f)).join('');$('emp-autnota').value=S.emp.autnota||'';
+ $('f-kit').innerHTML=KIT.map((k,i)=>tick('data-kit',i,S.kit[i],k)).join('');
+ $('f-aut').innerHTML=AUT.map(a=>tick('data-aut',a[0],S.aut===a[0],a[1])).join('');
+ $('f-fim').innerHTML=FIM.map(f=>fld('fim',f)).join('');
+ $('f-fck').innerHTML=FCK.map((k,i)=>tick('data-fck',i,S.fck[i],k)).join('');
+ $('marks').innerHTML=MARKS.map(m=>`<button type="button" data-mk="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join('')}
+let form=null; // {tipo,nome} enquanto o formulário de novo áudio está aberto
+function drawNow(){const b=cur(),n='A'+String(S.blocks.length+1).padStart(2,'0');
+ if(form){$('now').innerHTML=`<div class="id">Novo áudio ${n}</div><div class="pills">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" data-tipo="${k}" aria-pressed="${form.tipo===k}">${t[0]}</button>`).join('')}</div>
+  <label for="newname" style="color:#c9bfe2">Área e processo, ou com quem é a conversa</label><input id="newname" placeholder="ex.: Financeiro, contas a pagar" value="${esc(form.nome)}">
+  <div class="acts"><button class="pri" type="button" id="go">Começar ${n} agora</button><button type="button" id="cancel">Cancelar</button></div>`;return}
+ if(!b){$('now').innerHTML=`<div class="id">Nenhum áudio aberto</div><div class="nm">Aperte gravar no gravador e abra o primeiro áudio aqui.</div><div class="acts"><button class="pri" type="button" id="new">Novo áudio</button></div>`;return}
+ $('now').innerHTML=`<div class="id">${b.id} · ${TIPOS[b.tipo][0]}${b.end?' · encerrado':' · gravando'}</div><div class="nm">${esc(b.nome)||'Sem nome'}</div><div class="tm" id="tm">${dur((b.end||Date.now())-b.start)}</div>
+  <div class="acts"><button class="pri" type="button" id="new">Novo áudio</button>${b.end?'':'<button type="button" id="end">Encerrar este</button>'}</div>`}
+function drawCov(){const b=cur();$('covt').textContent=b?'O que não pode faltar em '+b.id:'O que não pode faltar';
+ const t=b?b.tipo:(form?form.tipo:'dono');$('cov').innerHTML=TIPOS[t][1].map((c,i)=>tick('data-cov',i,b&&b.cov[i],c[0],c[1])).join('')}
+function drawLog(){const b=cur();const L=b?S.marks.filter(m=>m.b===b.id).sort((x,y)=>y.at-x.at):[];
+ $('log').innerHTML=L.map(m=>`<li><time>${mt(m,b)}</time><span class="tg">${MARKS.find(k=>k[0]===m.tipo)[1]}</span><input data-m="${m.id}" aria-label="Nota do marcador" placeholder="nota (opcional)" value="${esc(m.nota)}"><button type="button" data-rm="${m.id}" aria-label="Apagar marcador">Apagar</button></li>`).join('')||(b?'<li style="display:block" class="note">Nenhum marcador neste áudio ainda.</li>':'')}
+function drawAud(){$('aud').innerHTML=S.blocks.map((b,i)=>{const n=TIPOS[b.tipo][1].length,c=covN(b);
+ return `<button type="button" data-open="${i}" aria-current="${S.cur===i}"><b>${b.id}</b><span>${esc(b.nome)||TIPOS[b.tipo][0]}<span class="bar"><i style="width:${c/n*100}%"></i></span></span><span class="meta">${clock(b.start)} · ${b.end?dur(b.end-b.start):'gravando'}<br>${c}/${n} · ${S.marks.filter(m=>m.b===b.id).length} marcadores</span></button>`}).join('')||'<p class="note">Cada conversa gravada aparece aqui, com o que já foi coberto.</p>'}
+function drawField(){drawNow();drawCov();drawLog();drawAud()}
+function drawAll(){drawStatic();drawField();$('out').value=report();$('names').textContent=S.blocks.map(fname).join('\n')||'Os nomes aparecem aqui conforme você abre os áudios.'}
+
+function report(){const e=S.emp,ln=(o,arr)=>arr.map(f=>o[f[0]]?`- ${f[1]}: ${o[f[0]]}`:'').filter(Boolean).join('\n')||'- (não preenchido)';
+ let r=`Claude, sou da Elevô Consultoria. Estou enviando os áudios autorizados de uma visita de descoberta e este índice. Cada áudio tem um ID (A01, A02…) e marcadores com o minuto do trecho. Ouça ou leia cada áudio pelo ID e monte: os processos reais, com ferramentas, volumes, tempos, esperas e exceções; as oportunidades de eficiência (com IA, sem IA ou ambos), priorizadas por impacto, viabilidade e risco; e as alternativas de solução. Separe fatos de hipóteses, liste o que faltou perguntar (use os itens "não coberto") e as perguntas para eu levar de volta. Não invente valores nem prometa retorno. No fim, sugira um piloto, a estrutura da proposta e um resumo para apresentar ao cliente.
+
+# Visita\n${ln(e,EMP)}\n- Autorização: ${(AUT.find(a=>a[0]===S.aut)||[,'não registrada'])[1]}${e.autnota?'\n- Não gravar/compartilhar: '+e.autnota:''}\n\n# Áudios (${S.blocks.length})\n`;
+ S.blocks.forEach(b=>{const C=TIPOS[b.tipo][1],ok=C.filter((c,i)=>b.cov[i]).map(c=>c[0]),no=C.filter((c,i)=>!b.cov[i]).map(c=>c[0]),M=S.marks.filter(m=>m.b===b.id).sort((x,y)=>x.at-y.at);
+  r+=`\n## ${b.id} · ${TIPOS[b.tipo][0]}${b.nome?' · '+b.nome:''}\n- Arquivo: ${fname(b)}\n- Início ${clock(b.start)}, duração ${b.end?dur(b.end-b.start):'não encerrado'}\n- Coberto: ${ok.join('; ')||'-'}\n- Não coberto: ${no.join('; ')||'-'}\n`+(M.length?'- Marcadores (minuto do áudio):\n'+M.map(m=>`  - ${mt(m,b)} ${MARKS.find(k=>k[0]===m.tipo)[1]}${m.nota?': '+m.nota:''}`).join('\n')+'\n':'')});
+ r+=`\n# Fechamento\n${ln(S.fim,FIM)}\n${FCK.map((f,i)=>`- [${S.fck[i]?'x':' '}] ${f}`).join('\n')}\n`;return r}
+
+function closeCur(){const b=cur();if(b&&!b.end)b.end=Date.now()}
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+ if(t.id==='new'){form={tipo:S.blocks.length?'exec':'dono',nome:''};drawNow();drawCov();return}
+ if(t.id==='cancel'){form=null;drawNow();drawCov();return}
+ if(d.tipo){form.tipo=d.tipo;form.nome=$('newname').value;drawNow();drawCov();return}
+ if(t.id==='go'){closeCur();S.blocks.push({id:'A'+String(S.blocks.length+1).padStart(2,'0'),tipo:form.tipo,nome:$('newname').value.trim(),start:Date.now(),end:0,cov:{}});S.cur=S.blocks.length-1;form=null;drawField();save();return}
+ if(t.id==='end'){closeCur();drawField();save();return}
+ if(d.open!==undefined){S.cur=+d.open;form=null;drawField();save();return}
+ if(d.cov!==undefined){const b=cur();if(!b){$('fmsg').textContent='Abra um áudio primeiro.';return}b.cov[d.cov]=b.cov[d.cov]?0:1;t.setAttribute('aria-pressed',b.cov[d.cov]?'true':'false');drawAud();save();return}
+ if(d.mk){const b=cur();if(!b){$('fmsg').textContent='Abra um áudio antes de marcar.';return}$('fmsg').textContent='';S.marks.push({id:'m'+Date.now(),b:b.id,at:Date.now(),tipo:d.mk,nota:''});drawLog();drawAud();save();return}
+ if(d.rm){S.marks=S.marks.filter(m=>m.id!==d.rm);drawLog();drawAud();save();return}
+ if(d.kit!==undefined){S.kit[d.kit]=S.kit[d.kit]?0:1;t.setAttribute('aria-pressed',S.kit[d.kit]?'true':'false');save();return}
+ if(d.fck!==undefined){S.fck[d.fck]=S.fck[d.fck]?0:1;t.setAttribute('aria-pressed',S.fck[d.fck]?'true':'false');save();return}
+ if(d.aut){S.aut=S.aut===d.aut?'':d.aut;document.querySelectorAll('[data-aut]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aut===S.aut?'true':'false'));save();return}
+ if(t.id==='copy'){const o=$('out');navigator.clipboard.writeText(o.value).then(()=>{$('msg').textContent='Copiado. Cole na conversa com o Claude.'},()=>{o.focus();o.select();$('msg').textContent='Texto selecionado: toque em Copiar.'});return}
+ if(t.id==='reset'){$('conf').classList.add('on');return}
+ if(t.id==='no'){$('conf').classList.remove('on');return}
+ if(t.id==='yes'){clearTimeout(timer);const go=()=>{S=blank();form=null;$('conf').classList.remove('on');drawAll();save();$('msg').textContent='Nova visita iniciada.';scrollTo(0,0)};dirty?push().then(go,go):go();return}
+});
+document.addEventListener('input',ev=>{const el=ev.target,d=el.dataset;
+ if(d.k){const [g,k]=d.k.split('.');S[g][k]=el.value;save()}
+ else if(d.m){const m=S.marks.find(x=>x.id===d.m);if(m){m.nota=el.value;save()}}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='newname')$('go').click()});
+setInterval(()=>{const b=cur(),el=$('tm');if(b&&!b.end&&el)el.textContent=dur(Date.now()-b.start)},1000);
+
+drawAll();initDb();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
